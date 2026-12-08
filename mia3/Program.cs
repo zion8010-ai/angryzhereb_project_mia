@@ -12,7 +12,12 @@ using Microsoft.OpenApi;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(int.Parse(port));
+});
 // 1. Контролери та JSON
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
@@ -70,12 +75,8 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
     app.UseSwagger();
     app.UseSwaggerUI();
-}
-
 // Порядок важливий: спочатку Authentication, потім Authorization
 app.UseAuthentication();
 app.UseAuthorization();
